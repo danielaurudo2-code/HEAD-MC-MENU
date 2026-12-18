@@ -1,0 +1,39 @@
+
+name: Build HEAD MC
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'HEAD-MC-Projeto-Fonte.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extrair projeto
+        run: unzip -o HEAD-MC-Projeto-Fonte.zip
+
+      - name: Compilar plugin
+        run: gradle -p headmc-plugin build
+
+      - name: Salvar JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: HEAD-MC-JAR
+          path: headmc-plugin/build/libs/*.jar
